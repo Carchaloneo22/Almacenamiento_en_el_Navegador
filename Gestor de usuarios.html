@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Usuarios</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --card-bg: #ffffff;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: white;
+            padding: 25px 0;
+            text-align: center;
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.05)"/></svg>');
+            background-size: cover;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            position: relative;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            padding: 25px;
+            margin-bottom: 30px;
+            transition: var(--transition);
+        }
+        
+        .card:hover {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: var(--transition);
+            background-color: #fafbfc;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            background-color: white;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-success {
+            background: var(--success);
+        }
+        
+        .btn-success:hover {
+            background: #27ae60;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+        }
+        
+        .btn-warning:hover {
+            background: #d35400;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-whatsapp {
+            background: #25D366;
+        }
+        
+        .btn-whatsapp:hover {
+            background: #128C7E;
+        }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -10px;
+        }
+        
+        .form-col {
+            flex: 1;
+            padding: 0 10px;
+            min-width: 250px;
+        }
+        
+        .user-list {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eaeef2;
+        }
+        
+        th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        tr:hover {
+            background-color: #f9fafb;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .badge-lider {
+            background-color: #ffeaa7;
+            color: #d35400;
+        }
+        
+        .badge-familia {
+            background-color: #a29bfe;
+            color: #2d3436;
+        }
+        
+        .badge-avanzada {
+            background-color: #74b9ff;
+            color: #2d3436;
+        }
+        
+        .badge-estudiantes {
+            background-color: #55efc4;
+            color: #2d3436;
+        }
+        
+        .badge-sena {
+            background-color: #fd79a8;
+            color: #2d3436;
+        }
+        
+        .badge-multicomputo {
+            background-color: #e17055;
+            color: #2d3436;
+        }
+        
+        .badge-uto {
+            background-color: #a29bfe;
+            color: #2d3436;
+        }
+        
+        .badge-carlos {
+            background-color: #81ecec;
+            color: #2d3436;
+        }
+        
+        .badge-diana {
+            background-color: #fab1a0;
+            color: #2d3436;
+        }
+        
+        .badge-pendiente {
+            background-color: #ffeaa7;
+            color: #d35400;
+        }
+        
+        .badge-confirmada {
+            background-color: #55efc4;
+            color: #2d3436;
+        }
+        
+        .badge-cancelada {
+            background-color: #fab1a0;
+            color: #2d3436;
+        }
+        
+        .badge-completada {
+            background-color: #74b9ff;
+            color: #2d3436;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .actions button {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        
+        .search-container {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        .search-container input {
+            flex: 1;
+            margin-right: 10px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e1e5e9;
+            background-color: white;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            font-weight: 500;
+            color: #64748b;
+        }
+        
+        .tab:hover {
+            background-color: #f8fafc;
+            color: var(--primary);
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+            background-color: #f0f7ff;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Estilos mejorados para el grafo */
+        .graph-section {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 25px;
+        }
+        
+        #graph-container {
+            width: 100%;
+            height: 500px;
+            border-radius: var(--border-radius);
+            margin-top: 0;
+            background-color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e1e5e9;
+        }
+        
+        .graph-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .control-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 0;
+        }
+        
+        .graph-controls select {
+            width: 100%;
+        }
+        
+        .graph-sidebar {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            height: fit-content;
+        }
+        
+        .graph-info {
+            margin-top: 0;
+            padding: 0;
+            background-color: transparent;
+            border-radius: 0;
+            font-size: 14px;
+        }
+        
+        .graph-info h3 {
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-size: 18px;
+            border-bottom: 1px solid #e1e5e9;
+            padding-bottom: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+        
+        .legend-shape {
+            width: 16px;
+            height: 16px;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .legend-text {
+            font-size: 13px;
+            color: #475569;
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.2);
+        }
+        
+        .stats-title {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+        
+        .stats-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stats-item {
+            background-color: #f8fafc;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .stats-item-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stats-item-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 5px;
+        }
+        
+        .refresh-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .refresh-btn i {
+            font-size: 16px;
+        }
+        
+        .graph-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .graph-title {
+            font-size: 22px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        .graph-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .graph-actions button {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        
+        /* Estilos para el módulo de citas */
+        .appointments-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        .calendar-container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .calendar-nav {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+        
+        .calendar-day {
+            text-align: center;
+            font-weight: 600;
+            padding: 10px;
+            background-color: #f8fafc;
+            border-radius: 4px;
+        }
+        
+        .calendar-date {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .calendar-date:hover {
+            background-color: #f0f7ff;
+        }
+        
+        .calendar-date.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .calendar-date.has-event {
+            position: relative;
+        }
+        
+        .calendar-date.has-event::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--success);
+        }
+        
+        .appointments-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .appointment-item {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .appointment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .appointment-title {
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--dark);
+        }
+        
+        .appointment-date {
+            font-size: 14px;
+            color: #64748b;
+        }
+        
+        .appointment-details {
+            margin-bottom: 10px;
+        }
+        
+        .appointment-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .appointment-actions button {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        
+        .whatsapp-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .whatsapp-modal.active {
+            display: flex;
+        }
+        
+        .whatsapp-modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .whatsapp-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .whatsapp-modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .whatsapp-modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #64748b;
+        }
+        
+        .whatsapp-preview {
+            background-color: #f8fafc;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid #25D366;
+        }
+        
+        .whatsapp-preview-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        .whatsapp-preview-text {
+            font-size: 14px;
+            color: #475569;
+        }
+        
+        @media (max-width: 1024px) {
+            .graph-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .graph-sidebar {
+                order: -1;
+            }
+            
+            .appointments-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .form-col {
+                flex: 100%;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .graph-controls {
+                flex-direction: column;
+            }
+            
+            .graph-controls select {
+                width: 100%;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .graph-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .graph-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .graph-actions button {
+                flex: 1;
+            }
+            
+            .calendar-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .appointment-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistema de Gestión de Campaña</h1>
+            <p class="subtitle">Gestión de usuarios, citas y comunicación política</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="form">Agregar Usuario</div>
+            <div class="tab" data-tab="list">Lista de Usuarios</div>
+            <div class="tab" data-tab="appointments">Agenda de Citas</div>
+            <div class="tab" data-tab="graph">Visualización de Grafos</div>
+        </div>
+        
+        <div class="tab-content active" id="form-tab">
+            <div class="card">
+                <h2>Registro de Usuario</h2>
+                <form id="user-form">
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="nombre">Nombre</label>
+                                <input type="text" id="nombre" required>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="apellido">Apellido</label>
+                                <input type="text" id="apellido" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="email">Correo Electrónico</label>
+                                <input type="email" id="email" required>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="telefono">Teléfono</label>
+                                <input type="tel" id="telefono" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="direccion">Dirección</label>
+                        <input type="text" id="direccion" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="cc">Cédula de Ciudadanía</label>
+                                <input type="text" id="cc" required>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="lugar-votacion">Lugar de Votación</label>
+                                <input type="text" id="lugar-votacion" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="grupo">Grupo de Pertenencia</label>
+                        <select id="grupo" required>
+                            <option value="">Seleccione un grupo</option>
+                            <option value="lider">Líder de Campaña</option>
+                            <option value="familia">Familia</option>
+                            <option value="avanzada">Avanzada</option>
+                            <option value="estudiantes">Estudiantes</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" id="subgrupo-container" style="display: none;">
+                        <label for="subgrupo">Subgrupo de Estudiantes</label>
+                        <select id="subgrupo">
+                            <option value="">Seleccione un subgrupo</option>
+                            <option value="sena">SENA</option>
+                            <option value="multicomputo">Multicomputo</option>
+                            <option value="uto">UTO</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="lider">Líder Asignado</label>
+                        <select id="lider" required>
+                            <option value="">Seleccione un líder</option>
+                            <option value="carlos">Carlos Chaparro</option>
+                            <option value="diana">Diana Rincón</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">Guardar Usuario</button>
+                    <button type="reset" class="btn">Limpiar Formulario</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="list-tab">
+            <div class="card">
+                <h2>Lista de Usuarios Registrados</h2>
+                
+                <div class="search-container">
+                    <input type="text" id="search-input" placeholder="Buscar usuario...">
+                    <button class="btn" id="search-btn">Buscar</button>
+                </div>
+                
+                <div class="user-list">
+                    <table id="users-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Teléfono</th>
+                                <th>Dirección</th>
+                                <th>CC</th>
+                                <th>Lugar Votación</th>
+                                <th>Grupo</th>
+                                <th>Líder</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <!-- Los usuarios se cargarán aquí dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="appointments-tab">
+            <div class="appointments-grid">
+                <div class="card">
+                    <h2>Programar Nueva Cita</h2>
+                    <form id="appointment-form">
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="appointment-title">Título de la Reunión</label>
+                                    <input type="text" id="appointment-title" required>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="appointment-type">Tipo de Reunión</label>
+                                    <select id="appointment-type" required>
+                                        <option value="">Seleccione tipo</option>
+                                        <option value="estrategia">Estrategia Política</option>
+                                        <option value="campana">Campaña</option>
+                                        <option value="comite">Comité</option>
+                                        <option value="comunidad">Reunión Comunitaria</option>
+                                        <option value="otros">Otros</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="appointment-date">Fecha</label>
+                                    <input type="date" id="appointment-date" required>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label for="appointment-time">Hora</label>
+                                    <input type="time" id="appointment-time" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="appointment-location">Lugar</label>
+                            <input type="text" id="appointment-location" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="appointment-description">Descripción</label>
+                            <textarea id="appointment-description" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="appointment-participants">Participantes</label>
+                            <select id="appointment-participants" multiple>
+                                <!-- Los usuarios se cargarán aquí dinámicamente -->
+                            </select>
+                            <small>Mantén presionada la tecla Ctrl para seleccionar múltiples participantes</small>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success">Programar Cita</button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <h2>Calendario de Citas</h2>
+                    <div class="calendar-container">
+                        <div class="calendar-header">
+                            <h3 id="current-month">Enero 2023</h3>
+                            <div class="calendar-nav">
+                                <button class="btn" id="prev-month"><i class="fas fa-chevron-left"></i></button>
+                                <button class="btn" id="next-month"><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                        <div class="calendar-grid" id="calendar-days">
+                            <!-- Los días del calendario se generarán dinámicamente -->
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-top: 30px;">Próximas Citas</h3>
+                    <div class="appointments-list" id="appointments-list">
+                        <!-- Las citas se cargarán aquí dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="graph-tab">
+            <div class="card">
+                <div class="graph-header">
+                    <h2 class="graph-title">Visualización de Relaciones</h2>
+                    <div class="graph-actions">
+                        <button class="btn" id="zoom-in"><i class="fas fa-search-plus"></i> Acercar</button>
+                        <button class="btn" id="zoom-out"><i class="fas fa-search-minus"></i> Alejar</button>
+                        <button class="btn" id="reset-view"><i class="fas fa-sync-alt"></i> Restablecer</button>
+                    </div>
+                </div>
+                
+                <div class="graph-section">
+                    <div>
+                        <div class="graph-controls">
+                            <div class="control-group">
+                                <label for="graph-filter">Filtrar por Líder</label>
+                                <select id="graph-filter">
+                                    <option value="todos">Todos los líderes</option>
+                                    <option value="carlos">Carlos Chaparro</option>
+                                    <option value="diana">Diana Rincón</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label for="graph-group">Filtrar por Grupo</label>
+                                <select id="graph-group">
+                                    <option value="todos">Todos los grupos</option>
+                                    <option value="lider">Líder de Campaña</option>
+                                    <option value="familia">Familia</option>
+                                    <option value="avanzada">Avanzada</option>
+                                    <option value="estudiantes">Estudiantes</option>
+                                </select>
+                            </div>
+                            <button class="btn refresh-btn" id="refresh-graph">
+                                <i class="fas fa-redo-alt"></i> Actualizar Grafo
+                            </button>
+                        </div>
+                        
+                        <div id="graph-container"></div>
+                    </div>
+                    
+                    <div class="graph-sidebar">
+                        <div class="stats-card">
+                            <div class="stats-title">Total de Usuarios</div>
+                            <div class="stats-value" id="total-users">0</div>
+                        </div>
+                        
+                        <div class="stats-grid">
+                            <div class="stats-item">
+                                <div class="stats-item-value" id="carlos-count">0</div>
+                                <div class="stats-item-label">Carlos Chaparro</div>
+                            </div>
+                            <div class="stats-item">
+                                <div class="stats-item-value" id="diana-count">0</div>
+                                <div class="stats-item-label">Diana Rincón</div>
+                            </div>
+                        </div>
+                        
+                        <div class="graph-info">
+                            <h3>Leyenda del Grafo</h3>
+                            
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #81ecec;"></div>
+                                <div class="legend-text">Carlos Chaparro (Líder)</div>
+                            </div>
+                            
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #fab1a0;"></div>
+                                <div class="legend-text">Diana Rincón (Líder)</div>
+                            </div>
+                            
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #ffeaa7;"></div>
+                                <div class="legend-text">Líder de Campaña</div>
+                            </div>
+                            
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #a29bfe;"></div>
+                                <div class="legend-text">Familia</div>
+                            </div>
+                            
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #74b9ff;"></div>
+                                <div class="legend-text">Avanzada</div>
+                            </div>
+                            
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #55efc4;"></div>
+                                <div class="legend-text">Estudiantes</div>
+                            </div>
+                            
+                            <div class="legend-item">
+                                <div class="legend-shape">
+                                    <i class="fas fa-play" style="color: #fd79a8; transform: rotate(90deg);"></i>
+                                </div>
+                                <div class="legend-text">Estudiantes SENA</div>
+                            </div>
+                            
+                            <div class="legend-item">
+                                <div class="legend-shape">
+                                    <i class="fas fa-square" style="color: #e17055;"></i>
+                                </div>
+                                <div class="legend-text">Estudiantes Multicomputo</div>
+                            </div>
+                            
+                            <div class="legend-item">
+                                <div class="legend-shape">
+                                    <i class="fas fa-star" style="color: #a29bfe;"></i>
+                                </div>
+                                <div class="legend-text">Estudiantes UTO</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para enviar mensajes por WhatsApp -->
+    <div class="whatsapp-modal" id="whatsapp-modal">
+        <div class="whatsapp-modal-content">
+            <div class="whatsapp-modal-header">
+                <h3 class="whatsapp-modal-title">Enviar Recordatorio por WhatsApp</h3>
+                <button class="whatsapp-modal-close" id="whatsapp-modal-close">&times;</button>
+            </div>
+            
+            <div class="whatsapp-preview">
+                <div class="whatsapp-preview-title">Vista previa del mensaje:</div>
+                <div class="whatsapp-preview-text" id="whatsapp-preview-text"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="whatsapp-message">Personalizar mensaje (opcional)</label>
+                <textarea id="whatsapp-message" rows="4" placeholder="Puedes personalizar el mensaje que se enviará..."></textarea>
+            </div>
+            
+            <div class="actions">
+                <button class="btn btn-whatsapp" id="send-whatsapp">
+                    <i class="fab fa-whatsapp"></i> Enviar por WhatsApp
+                </button>
+                <button class="btn" id="cancel-whatsapp">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Array para almacenar los usuarios
+        let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+        
+        // Array para almacenar las citas
+        let citas = JSON.parse(localStorage.getItem('citas')) || [];
+        
+        // Variables para el calendario
+        let currentDate = new Date();
+        let currentMonth = currentDate.getMonth();
+        let currentYear = currentDate.getFullYear();
+        
+        // Elementos del DOM
+        const userForm = document.getElementById('user-form');
+        const usersTableBody = document.getElementById('users-table-body');
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const grupoSelect = document.getElementById('grupo');
+        const subgrupoContainer = document.getElementById('subgrupo-container');
+        const subgrupoSelect = document.getElementById('subgrupo');
+        const graphFilter = document.getElementById('graph-filter');
+        const graphGroup = document.getElementById('graph-group');
+        const refreshGraphBtn = document.getElementById('refresh-graph');
+        const zoomInBtn = document.getElementById('zoom-in');
+        const zoomOutBtn = document.getElementById('zoom-out');
+        const resetViewBtn = document.getElementById('reset-view');
+        const totalUsersElement = document.getElementById('total-users');
+        const carlosCountElement = document.getElementById('carlos-count');
+        const dianaCountElement = document.getElementById('diana-count');
+        
+        // Elementos del módulo de citas
+        const appointmentForm = document.getElementById('appointment-form');
+        const appointmentParticipants = document.getElementById('appointment-participants');
+        const currentMonthElement = document.getElementById('current-month');
+        const calendarDays = document.getElementById('calendar-days');
+        const prevMonthBtn = document.getElementById('prev-month');
+        const nextMonthBtn = document.getElementById('next-month');
+        const appointmentsList = document.getElementById('appointments-list');
+        
+        // Elementos del modal de WhatsApp
+        const whatsappModal = document.getElementById('whatsapp-modal');
+        const whatsappModalClose = document.getElementById('whatsapp-modal-close');
+        const whatsappPreviewText = document.getElementById('whatsapp-preview-text');
+        const whatsappMessage = document.getElementById('whatsapp-message');
+        const sendWhatsappBtn = document.getElementById('send-whatsapp');
+        const cancelWhatsappBtn = document.getElementById('cancel-whatsapp');
+        
+        // Variables para el modal de WhatsApp
+        let currentAppointmentId = null;
+        
+        // Inicializar el grafo
+        let network = null;
+        let graphData = {
+            nodes: new vis.DataSet(),
+            edges: new vis.DataSet()
+        };
+        
+        // Función para guardar usuarios en localStorage
+        function guardarUsuarios() {
+            localStorage.setItem('usuarios', JSON.stringify(usuarios));
+        }
+        
+        // Función para guardar citas en localStorage
+        function guardarCitas() {
+            localStorage.setItem('citas', JSON.stringify(citas));
+        }
+        
+        // Mostrar/ocultar subgrupo según selección
+        grupoSelect.addEventListener('change', function() {
+            if (this.value === 'estudiantes') {
+                subgrupoContainer.style.display = 'block';
+                subgrupoSelect.required = true;
+            } else {
+                subgrupoContainer.style.display = 'none';
+                subgrupoSelect.required = false;
+                subgrupoSelect.value = '';
+            }
+        });
+        
+        // Función para agregar un usuario
+        function agregarUsuario(event) {
+            event.preventDefault();
+            
+            const nuevoUsuario = {
+                id: Date.now(), // ID único basado en timestamp
+                nombre: document.getElementById('nombre').value,
+                apellido: document.getElementById('apellido').value,
+                email: document.getElementById('email').value,
+                telefono: document.getElementById('telefono').value,
+                direccion: document.getElementById('direccion').value,
+                cc: document.getElementById('cc').value,
+                lugarVotacion: document.getElementById('lugar-votacion').value,
+                grupo: document.getElementById('grupo').value,
+                subgrupo: document.getElementById('grupo').value === 'estudiantes' ? document.getElementById('subgrupo').value : '',
+                lider: document.getElementById('lider').value
+            };
+            
+            usuarios.push(nuevoUsuario);
+            guardarUsuarios();
+            mostrarUsuarios();
+            actualizarListaParticipantes();
+            userForm.reset();
+            subgrupoContainer.style.display = 'none';
+            
+            alert('Usuario registrado exitosamente');
+        }
+        
+        // Función para mostrar usuarios en la tabla
+        function mostrarUsuarios(usuariosFiltrados = null) {
+            const usuariosAMostrar = usuariosFiltrados || usuarios;
+            
+            usersTableBody.innerHTML = '';
+            
+            if (usuariosAMostrar.length === 0) {
+                usersTableBody.innerHTML = '<tr><td colspan="9" style="text-align: center;">No hay usuarios registrados</td></tr>';
+                return;
+            }
+            
+            usuariosAMostrar.forEach(usuario => {
+                const fila = document.createElement('tr');
+                
+                // Determinar la clase del badge según el grupo
+                let badgeClass = '';
+                let grupoTexto = '';
+                
+                switch(usuario.grupo) {
+                    case 'lider':
+                        badgeClass = 'badge-lider';
+                        grupoTexto = 'Líder';
+                        break;
+                    case 'familia':
+                        badgeClass = 'badge-familia';
+                        grupoTexto = 'Familia';
+                        break;
+                    case 'avanzada':
+                        badgeClass = 'badge-avanzada';
+                        grupoTexto = 'Avanzada';
+                        break;
+                    case 'estudiantes':
+                        badgeClass = 'badge-estudiantes';
+                        grupoTexto = 'Estudiantes';
+                        break;
+                }
+                
+                // Determinar la clase del badge según el subgrupo (si aplica)
+                let subgrupoBadge = '';
+                if (usuario.grupo === 'estudiantes' && usuario.subgrupo) {
+                    let subgrupoTexto = '';
+                    switch(usuario.subgrupo) {
+                        case 'sena':
+                            subgrupoBadge = 'badge-sena';
+                            subgrupoTexto = 'SENA';
+                            break;
+                        case 'multicomputo':
+                            subgrupoBadge = 'badge-multicomputo';
+                            subgrupoTexto = 'Multicomputo';
+                            break;
+                        case 'uto':
+                            subgrupoBadge = 'badge-uto';
+                            subgrupoTexto = 'UTO';
+                            break;
+                    }
+                    grupoTexto += ` <span class="badge ${subgrupoBadge}">${subgrupoTexto}</span>`;
+                }
+                
+                // Determinar la clase del badge según el líder
+                let liderBadgeClass = '';
+                let liderTexto = '';
+                
+                switch(usuario.lider) {
+                    case 'carlos':
+                        liderBadgeClass = 'badge-carlos';
+                        liderTexto = 'Carlos Chaparro';
+                        break;
+                    case 'diana':
+                        liderBadgeClass = 'badge-diana';
+                        liderTexto = 'Diana Rincón';
+                        break;
+                }
+                
+                fila.innerHTML = `
+                    <td>${usuario.nombre} ${usuario.apellido}</td>
+                    <td>${usuario.email}</td>
+                    <td>${usuario.telefono}</td>
+                    <td>${usuario.direccion}</td>
+                    <td>${usuario.cc}</td>
+                    <td>${usuario.lugarVotacion}</td>
+                    <td><span class="badge ${badgeClass}">${grupoTexto}</span></td>
+                    <td><span class="badge ${liderBadgeClass}">${liderTexto}</span></td>
+                    <td class="actions">
+                        <button class="btn btn-warning" onclick="editarUsuario(${usuario.id})">Editar</button>
+                        <button class="btn btn-danger" onclick="eliminarUsuario(${usuario.id})">Eliminar</button>
+                    </td>
+                `;
+                
+                usersTableBody.appendChild(fila);
+            });
+        }
+        
+        // Función para buscar usuarios
+        function buscarUsuarios() {
+            const termino = searchInput.value.toLowerCase();
+            
+            if (termino.trim() === '') {
+                mostrarUsuarios();
+                return;
+            }
+            
+            const usuariosFiltrados = usuarios.filter(usuario => 
+                usuario.nombre.toLowerCase().includes(termino) ||
+                usuario.apellido.toLowerCase().includes(termino) ||
+                usuario.email.toLowerCase().includes(termino) ||
+                usuario.cc.includes(termino)
+            );
+            
+            mostrarUsuarios(usuariosFiltrados);
+        }
+        
+        // Función para eliminar un usuario
+        function eliminarUsuario(id) {
+            if (confirm('¿Está seguro de que desea eliminar este usuario?')) {
+                usuarios = usuarios.filter(usuario => usuario.id !== id);
+                guardarUsuarios();
+                mostrarUsuarios();
+                actualizarListaParticipantes();
+                actualizarGrafo();
+            }
+        }
+        
+        // Función para editar un usuario
+        function editarUsuario(id) {
+            const usuario = usuarios.find(u => u.id === id);
+            
+            if (usuario) {
+                // Llenar el formulario con los datos del usuario
+                document.getElementById('nombre').value = usuario.nombre;
+                document.getElementById('apellido').value = usuario.apellido;
+                document.getElementById('email').value = usuario.email;
+                document.getElementById('telefono').value = usuario.telefono;
+                document.getElementById('direccion').value = usuario.direccion;
+                document.getElementById('cc').value = usuario.cc;
+                document.getElementById('lugar-votacion').value = usuario.lugarVotacion;
+                document.getElementById('grupo').value = usuario.grupo;
+                document.getElementById('lider').value = usuario.lider;
+                
+                if (usuario.grupo === 'estudiantes') {
+                    subgrupoContainer.style.display = 'block';
+                    document.getElementById('subgrupo').value = usuario.subgrupo;
+                } else {
+                    subgrupoContainer.style.display = 'none';
+                }
+                
+                // Cambiar a la pestaña de formulario
+                cambiarTab('form');
+                
+                // Eliminar el usuario actual para luego agregar el editado
+                eliminarUsuario(id);
+            }
+        }
+        
+        // Función para cambiar entre pestañas
+        function cambiarTab(tabName) {
+            tabs.forEach(tab => {
+                if (tab.dataset.tab === tabName) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            tabContents.forEach(content => {
+                if (content.id === `${tabName}-tab`) {
+                    content.classList.add('active');
+                } else {
+                    content.classList.remove('active');
+                }
+            });
+            
+            // Si se cambia a la pestaña del grafo, actualizar el grafo
+            if (tabName === 'graph') {
+                actualizarGrafo();
+            }
+            
+            // Si se cambia a la pestaña de citas, actualizar el calendario
+            if (tabName === 'appointments') {
+                actualizarCalendario();
+                mostrarCitasProximas();
+            }
+        }
+        
+        // Función para actualizar estadísticas
+        function actualizarEstadisticas() {
+            totalUsersElement.textContent = usuarios.length;
+            
+            const carlosCount = usuarios.filter(u => u.lider === 'carlos').length;
+            const dianaCount = usuarios.filter(u => u.lider === 'diana').length;
+            
+            carlosCountElement.textContent = carlosCount;
+            dianaCountElement.textContent = dianaCount;
+        }
+        
+        // Función para actualizar el grafo
+        function actualizarGrafo() {
+            const liderFiltro = graphFilter.value;
+            const grupoFiltro = graphGroup.value;
+            
+            // Filtrar usuarios según los filtros seleccionados
+            let usuariosFiltrados = usuarios;
+            
+            if (liderFiltro !== 'todos') {
+                usuariosFiltrados = usuariosFiltrados.filter(usuario => usuario.lider === liderFiltro);
+            }
+            
+            if (grupoFiltro !== 'todos') {
+                usuariosFiltrados = usuariosFiltrados.filter(usuario => usuario.grupo === grupoFiltro);
+            }
+            
+            // Limpiar datos anteriores
+            graphData.nodes.clear();
+            graphData.edges.clear();
+            
+            // Agregar nodos para los líderes
+            graphData.nodes.add([
+                { 
+                    id: 'carlos', 
+                    label: 'Carlos Chaparro', 
+                    color: { background: '#81ecec', border: '#00cec9' }, 
+                    shape: 'diamond', 
+                    size: 30,
+                    font: { size: 16, color: '#2d3436', face: 'Segoe UI' },
+                    borderWidth: 2
+                },
+                { 
+                    id: 'diana', 
+                    label: 'Diana Rincón', 
+                    color: { background: '#fab1a0', border: '#e17055' }, 
+                    shape: 'diamond', 
+                    size: 30,
+                    font: { size: 16, color: '#2d3436', face: 'Segoe UI' },
+                    borderWidth: 2
+                }
+            ]);
+            
+            // Agregar nodos y conexiones para los usuarios
+            usuariosFiltrados.forEach(usuario => {
+                // Determinar color según el grupo
+                let color = { background: '#74b9ff', border: '#0984e3' }; // Color por defecto (avanzada)
+                
+                switch(usuario.grupo) {
+                    case 'lider':
+                        color = { background: '#ffeaa7', border: '#fdcb6e' };
+                        break;
+                    case 'familia':
+                        color = { background: '#a29bfe', border: '#6c5ce7' };
+                        break;
+                    case 'estudiantes':
+                        color = { background: '#55efc4', border: '#00b894' };
+                        break;
+                }
+                
+                // Determinar forma según el subgrupo (si aplica)
+                let shape = 'ellipse';
+                if (usuario.grupo === 'estudiantes') {
+                    switch(usuario.subgrupo) {
+                        case 'sena':
+                            shape = 'triangle';
+                            break;
+                        case 'multicomputo':
+                            shape = 'square';
+                            break;
+                        case 'uto':
+                            shape = 'star';
+                            break;
+                    }
+                }
+                
+                // Agregar nodo del usuario
+                graphData.nodes.add({
+                    id: usuario.id,
+                    label: `${usuario.nombre} ${usuario.apellido}`,
+                    color: color,
+                    shape: shape,
+                    size: 20,
+                    font: { size: 12, face: 'Segoe UI' },
+                    borderWidth: 1
+                });
+                
+                // Agregar conexión con el líder
+                graphData.edges.add({
+                    from: usuario.lider === 'carlos' ? 'carlos' : 'diana',
+                    to: usuario.id,
+                    arrows: 'to',
+                    color: { color: '#b2bec3', opacity: 0.6 },
+                    width: 1.5
+                });
+            });
+            
+            // Configuración del grafo
+            const options = {
+                layout: {
+                    improvedLayout: true,
+                    hierarchical: {
+                        enabled: true,
+                        direction: 'UD',
+                        sortMethod: 'directed',
+                        levelSeparation: 150,
+                        nodeSpacing: 120
+                    }
+                },
+                physics: {
+                    enabled: true,
+                    hierarchicalRepulsion: {
+                        nodeDistance: 140
+                    },
+                    stabilization: {
+                        iterations: 100
+                    }
+                },
+                interaction: {
+                    dragNodes: true,
+                    dragView: true,
+                    zoomView: true,
+                    hover: true
+                },
+                nodes: {
+                    shapeProperties: {
+                        useBorderWithImage: true
+                    }
+                },
+                edges: {
+                    smooth: {
+                        enabled: true,
+                        type: 'dynamic'
+                    }
+                }
+            };
+            
+            // Crear o actualizar el grafo
+            const container = document.getElementById('graph-container');
+            if (!network) {
+                network = new vis.Network(container, graphData, options);
+                
+                // Agregar eventos de interacción
+                network.on("click", function(params) {
+                    if (params.nodes.length > 0) {
+                        const nodeId = params.nodes[0];
+                        if (nodeId !== 'carlos' && nodeId !== 'diana') {
+                            const usuario = usuarios.find(u => u.id === parseInt(nodeId));
+                            if (usuario) {
+                                alert(`Información del usuario:\n\nNombre: ${usuario.nombre} ${usuario.apellido}\nEmail: ${usuario.email}\nGrupo: ${usuario.grupo}\nLíder: ${usuario.lider === 'carlos' ? 'Carlos Chaparro' : 'Diana Rincón'}`);
+                            }
+                        }
+                    }
+                });
+            } else {
+                network.setData(graphData);
+                network.setOptions(options);
+            }
+            
+            // Actualizar estadísticas
+            actualizarEstadisticas();
+        }
+        
+        // Funciones para controlar el zoom
+        zoomInBtn.addEventListener('click', function() {
+            if (network) {
+                network.moveTo({ scale: network.getScale() * 1.2 });
+            }
+        });
+        
+        zoomOutBtn.addEventListener('click', function() {
+            if (network) {
+                network.moveTo({ scale: network.getScale() * 0.8 });
+            }
+        });
+        
+        resetViewBtn.addEventListener('click', function() {
+            if (network) {
+                network.fit();
+            }
+        });
+        
+        // =============================================
+        // MÓDULO DE CITAS Y AGENDA
+        // =============================================
+        
+        // Función para actualizar la lista de participantes
+        function actualizarListaParticipantes() {
+            appointmentParticipants.innerHTML = '';
+            
+            usuarios.forEach(usuario => {
+                const option = document.createElement('option');
+                option.value = usuario.id;
+                option.textContent = `${usuario.nombre} ${usuario.apellido} - ${usuario.telefono}`;
+                appointmentParticipants.appendChild(option);
+            });
+        }
+        
+        // Función para programar una cita
+        function programarCita(event) {
+            event.preventDefault();
+            
+            const participantesSeleccionados = Array.from(appointmentParticipants.selectedOptions).map(option => parseInt(option.value));
+            
+            const nuevaCita = {
+                id: Date.now(),
+                titulo: document.getElementById('appointment-title').value,
+                tipo: document.getElementById('appointment-type').value,
+                fecha: document.getElementById('appointment-date').value,
+                hora: document.getElementById('appointment-time').value,
+                lugar: document.getElementById('appointment-location').value,
+                descripcion: document.getElementById('appointment-description').value,
+                participantes: participantesSeleccionados,
+                estado: 'pendiente',
+                fechaCreacion: new Date().toISOString()
+            };
+            
+            citas.push(nuevaCita);
+            guardarCitas();
+            appointmentForm.reset();
+            actualizarCalendario();
+            mostrarCitasProximas();
+            
+            alert('Cita programada exitosamente');
+        }
+        
+        // Función para actualizar el calendario
+        function actualizarCalendario() {
+            const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+                "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+            
+            currentMonthElement.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+            
+            // Obtener el primer día del mes y el número de días
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            const lastDay = new Date(currentYear, currentMonth + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDay = firstDay.getDay();
+            
+            // Generar los días de la semana
+            const dayNames = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+            let calendarHTML = '';
+            
+            // Agregar los nombres de los días
+            dayNames.forEach(day => {
+                calendarHTML += `<div class="calendar-day">${day}</div>`;
+            });
+            
+            // Agregar espacios en blanco para los días anteriores al primer día del mes
+            for (let i = 0; i < startingDay; i++) {
+                calendarHTML += `<div class="calendar-date"></div>`;
+            }
+            
+            // Agregar los días del mes
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const hasEvent = citas.some(cita => cita.fecha === dateStr);
+                
+                calendarHTML += `
+                    <div class="calendar-date ${hasEvent ? 'has-event' : ''}" data-date="${dateStr}">
+                        ${day}
+                    </div>
+                `;
+            }
+            
+            calendarDays.innerHTML = calendarHTML;
+            
+            // Agregar event listeners a los días del calendario
+            document.querySelectorAll('.calendar-date[data-date]').forEach(dateElement => {
+                dateElement.addEventListener('click', function() {
+                    const selectedDate = this.getAttribute('data-date');
+                    document.getElementById('appointment-date').value = selectedDate;
+                    
+                    // Resaltar la fecha seleccionada
+                    document.querySelectorAll('.calendar-date').forEach(el => {
+                        el.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                });
+            });
+        }
+        
+        // Función para mostrar las citas próximas
+        function mostrarCitasProximas() {
+            appointmentsList.innerHTML = '';
+            
+            if (citas.length === 0) {
+                appointmentsList.innerHTML = '<p style="text-align: center; color: #64748b;">No hay citas programadas</p>';
+                return;
+            }
+            
+            // Ordenar citas por fecha y hora (más próximas primero)
+            const citasOrdenadas = [...citas].sort((a, b) => {
+                const dateA = new Date(`${a.fecha}T${a.hora}`);
+                const dateB = new Date(`${b.fecha}T${b.hora}`);
+                return dateA - dateB;
+            });
+            
+            // Mostrar solo las próximas 10 citas
+            const citasProximas = citasOrdenadas.slice(0, 10);
+            
+            citasProximas.forEach(cita => {
+                const fecha = new Date(`${cita.fecha}T${cita.hora}`);
+                const fechaFormateada = fecha.toLocaleDateString('es-ES', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+                
+                const horaFormateada = fecha.toLocaleTimeString('es-ES', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                
+                // Obtener nombres de participantes
+                const participantesNombres = cita.participantes.map(participanteId => {
+                    const usuario = usuarios.find(u => u.id === participanteId);
+                    return usuario ? `${usuario.nombre} ${usuario.apellido}` : 'Usuario no encontrado';
+                });
+                
+                // Determinar clase del badge según el estado
+                let badgeClass = '';
+                switch(cita.estado) {
+                    case 'pendiente':
+                        badgeClass = 'badge-pendiente';
+                        break;
+                    case 'confirmada':
+                        badgeClass = 'badge-confirmada';
+                        break;
+                    case 'cancelada':
+                        badgeClass = 'badge-cancelada';
+                        break;
+                    case 'completada':
+                        badgeClass = 'badge-completada';
+                        break;
+                }
+                
+                const citaElement = document.createElement('div');
+                citaElement.className = 'appointment-item';
+                citaElement.innerHTML = `
+                    <div class="appointment-header">
+                        <div class="appointment-title">${cita.titulo}</div>
+                        <span class="badge ${badgeClass}">${cita.estado}</span>
+                    </div>
+                    <div class="appointment-date">${fechaFormateada} a las ${horaFormateada}</div>
+                    <div class="appointment-details">
+                        <p><strong>Lugar:</strong> ${cita.lugar}</p>
+                        <p><strong>Participantes:</strong> ${participantesNombres.join(', ')}</p>
+                        ${cita.descripcion ? `<p><strong>Descripción:</strong> ${cita.descripcion}</p>` : ''}
+                    </div>
+                    <div class="appointment-actions">
+                        <button class="btn btn-whatsapp" onclick="abrirModalWhatsapp(${cita.id})">
+                            <i class="fab fa-whatsapp"></i> Recordatorio
+                        </button>
+                        <button class="btn btn-warning" onclick="editarCita(${cita.id})">Editar</button>
+                        <button class="btn btn-danger" onclick="eliminarCita(${cita.id})">Eliminar</button>
+                    </div>
+                `;
+                
+                appointmentsList.appendChild(citaElement);
+            });
+        }
+        
+        // Función para cambiar de mes en el calendario
+        function cambiarMes(direction) {
+            if (direction === 'prev') {
+                currentMonth--;
+                if (currentMonth < 0) {
+                    currentMonth = 11;
+                    currentYear--;
+                }
+            } else {
+                currentMonth++;
+                if (currentMonth > 11) {
+                    currentMonth = 0;
+                    currentYear++;
+                }
+            }
+            actualizarCalendario();
+        }
+        
+        // Función para eliminar una cita
+        function eliminarCita(id) {
+            if (confirm('¿Está seguro de que desea eliminar esta cita?')) {
+                citas = citas.filter(cita => cita.id !== id);
+                guardarCitas();
+                actualizarCalendario();
+                mostrarCitasProximas();
+            }
+        }
+        
+        // Función para editar una cita
+        function editarCita(id) {
+            const cita = citas.find(c => c.id === id);
+            
+            if (cita) {
+                // Llenar el formulario con los datos de la cita
+                document.getElementById('appointment-title').value = cita.titulo;
+                document.getElementById('appointment-type').value = cita.tipo;
+                document.getElementById('appointment-date').value = cita.fecha;
+                document.getElementById('appointment-time').value = cita.hora;
+                document.getElementById('appointment-location').value = cita.lugar;
+                document.getElementById('appointment-description').value = cita.descripcion || '';
+                
+                // Seleccionar participantes
+                const participantesSelect = document.getElementById('appointment-participants');
+                for (let i = 0; i < participantesSelect.options.length; i++) {
+                    participantesSelect.options[i].selected = cita.participantes.includes(parseInt(participantesSelect.options[i].value));
+                }
+                
+                // Cambiar a la pestaña de citas
+                cambiarTab('appointments');
+                
+                // Eliminar la cita actual para luego agregar la editada
+                eliminarCita(id);
+            }
+        }
+        
+        // =============================================
+        // MÓDULO DE WHATSAPP
+        // =============================================
+        
+        // Función para abrir el modal de WhatsApp
+        function abrirModalWhatsapp(citaId) {
+            const cita = citas.find(c => c.id === citaId);
+            
+            if (!cita) return;
+            
+            currentAppointmentId = citaId;
+            
+            const fecha = new Date(`${cita.fecha}T${cita.hora}`);
+            const fechaFormateada = fecha.toLocaleDateString('es-ES', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            const horaFormateada = fecha.toLocaleTimeString('es-ES', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            
+            // Obtener nombres de participantes
+            const participantesNombres = cita.participantes.map(participanteId => {
+                const usuario = usuarios.find(u => u.id === participanteId);
+                return usuario ? `${usuario.nombre} ${usuario.apellido}` : 'Usuario no encontrado';
+            });
+            
+            // Crear mensaje predeterminado
+            const mensajePredeterminado = `Recordatorio de reunión política:\n\n` +
+                `*${cita.titulo}*\n\n` +
+                `📅 *Fecha:* ${fechaFormateada}\n` +
+                `⏰ *Hora:* ${horaFormateada}\n` +
+                `📍 *Lugar:* ${cita.lugar}\n\n` +
+                `Participantes: ${participantesNombres.join(', ')}\n\n` +
+                `Por favor confirmar asistencia. ¡Nos vemos pronto!`;
+            
+            whatsappPreviewText.textContent = mensajePredeterminado;
+            whatsappMessage.value = mensajePredeterminado;
+            
+            whatsappModal.classList.add('active');
+        }
+        
+        // Función para cerrar el modal de WhatsApp
+        function cerrarModalWhatsapp() {
+            whatsappModal.classList.remove('active');
+            currentAppointmentId = null;
+            whatsappMessage.value = '';
+        }
+        
+        // Función para enviar mensaje por WhatsApp
+        function enviarWhatsapp() {
+            const cita = citas.find(c => c.id === currentAppointmentId);
+            
+            if (!cita) return;
+            
+            const mensaje = whatsappMessage.value || whatsappPreviewText.textContent;
+            
+            // Obtener números de teléfono de los participantes
+            const telefonos = [];
+            cita.participantes.forEach(participanteId => {
+                const usuario = usuarios.find(u => u.id === participanteId);
+                if (usuario && usuario.telefono) {
+                    // Limpiar el número de teléfono (eliminar espacios, guiones, etc.)
+                    const telefonoLimpio = usuario.telefono.replace(/\D/g, '');
+                    telefonos.push(telefonoLimpio);
+                }
+            });
+            
+            if (telefonos.length === 0) {
+                alert('No hay números de teléfono disponibles para los participantes');
+                return;
+            }
+            
+            // Crear enlace de WhatsApp para cada teléfono
+            telefonos.forEach(telefono => {
+                const mensajeCodificado = encodeURIComponent(mensaje);
+                const enlaceWhatsapp = `https://wa.me/${telefono}?text=${mensajeCodificado}`;
+                
+                // Abrir enlace en nueva pestaña
+                window.open(enlaceWhatsapp, '_blank');
+            });
+            
+            // Cambiar estado de la cita a "confirmada"
+            cita.estado = 'confirmada';
+            guardarCitas();
+            mostrarCitasProximas();
+            
+            cerrarModalWhatsapp();
+            alert('Mensajes de WhatsApp abiertos. Por favor, envía el mensaje manualmente desde tu aplicación de WhatsApp.');
+        }
+        
+        // Event Listeners
+        userForm.addEventListener('submit', agregarUsuario);
+        searchBtn.addEventListener('click', buscarUsuarios);
+        searchInput.addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') {
+                buscarUsuarios();
+            }
+        });
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                cambiarTab(this.dataset.tab);
+            });
+        });
+        
+        graphFilter.addEventListener('change', actualizarGrafo);
+        graphGroup.addEventListener('change', actualizarGrafo);
+        refreshGraphBtn.addEventListener('click', actualizarGrafo);
+        
+        // Event listeners para el módulo de citas
+        appointmentForm.addEventListener('submit', programarCita);
+        prevMonthBtn.addEventListener('click', () => cambiarMes('prev'));
+        nextMonthBtn.addEventListener('click', () => cambiarMes('next'));
+        
+        // Event listeners para el modal de WhatsApp
+        whatsappModalClose.addEventListener('click', cerrarModalWhatsapp);
+        cancelWhatsappBtn.addEventListener('click', cerrarModalWhatsapp);
+        sendWhatsappBtn.addEventListener('click', enviarWhatsapp);
+        
+        // Cerrar modal al hacer clic fuera del contenido
+        whatsappModal.addEventListener('click', function(event) {
+            if (event.target === whatsappModal) {
+                cerrarModalWhatsapp();
+            }
+        });
+        
+        // Inicializar la aplicación
+        mostrarUsuarios();
+        actualizarEstadisticas();
+        actualizarListaParticipantes();
+        actualizarCalendario();
+        mostrarCitasProximas();
+    </script>
+</body>
+</html>

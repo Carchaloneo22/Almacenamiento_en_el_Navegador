@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Proyecto - Gantt</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .header-left {
+            flex: 1;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header input {
+            font-size: 1.5em;
+            padding: 8px;
+            border: 2px solid white;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            width: 300px;
+        }
+
+        .header input::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .budget-section {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 250px;
+        }
+
+        .budget-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-size: 0.95em;
+        }
+
+        .budget-item input {
+            width: 100px;
+            padding: 3px 8px;
+            border: none;
+            border-radius: 3px;
+            text-align: right;
+        }
+
+        .controls {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .controls input, .controls select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.95em;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .gantt-container {
+            overflow-x: auto;
+            margin-top: 30px;
+        }
+
+        .gantt-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85em;
+        }
+
+        .gantt-table th {
+            background: #667eea;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .gantt-table td {
+            padding: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .stage-row {
+            background: #f1f5f9;
+            font-weight: bold;
+        }
+
+        .stage-row td {
+            cursor: pointer;
+        }
+
+        .activity-row {
+            background: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.85em;
+        }
+
+        .gantt-chart {
+            display: grid;
+            grid-template-columns: repeat(30, 30px);
+            gap: 2px;
+        }
+
+        .gantt-cell {
+            width: 30px;
+            height: 25px;
+            background: #f8f9fa;
+            border-radius: 3px;
+        }
+
+        .gantt-cell.active {
+            background: linear-gradient(135deg, #10b981, #34d399);
+        }
+
+        .gantt-cell.completed {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        input[type="number"], input[type="date"], input[type="text"] {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+
+        .chart-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        canvas {
+            max-width: 100%;
+        }
+
+        .descriptions-section {
+            margin-top: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .descriptions-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .description-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .description-card h3 {
+            color: #667eea;
+            margin-bottom: 5px;
+            font-size: 1.2em;
+        }
+
+        .description-card .stage-name {
+            color: #764ba2;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .description-card textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 0.95em;
+            resize: vertical;
+        }
+
+        .description-card .meta-info {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 700px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-content h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .modal-content textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 1em;
+            resize: vertical;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .close-modal {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 20px;
+        }
+
+        .close-modal:hover {
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <h1>Gestión de Proyecto</h1>
+                <input type="text" id="projectName" placeholder="NOMBRE DEL PROYECTO" value="MI PROYECTO">
+            </div>
+            <div class="budget-section">
+                <div class="budget-item">
+                    <span>Presupuesto Planeado:</span>
+                    <input type="number" id="plannedBudget" value="10000">
+                </div>
+                <div class="budget-item">
+                    <span>Presupuesto Real:</span>
+                    <input type="number" id="actualBudget" value="0">
+                </div>
+                <div class="budget-item">
+                    <span>Balance:</span>
+                    <input type="number" id="balance" readonly>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <input type="text" id="newStageName" placeholder="Nombre de nueva etapa">
+            <button class="btn btn-primary" onclick="addStage()">+ Agregar Etapa</button>
+            <button class="btn btn-success" onclick="exportData()">Exportar Datos</button>
+            <button class="btn btn-danger" onclick="clearData()">Limpiar Datos</button>
+        </div>
+
+        <div class="content">
+            <div class="stats">
+                <div class="stat-card">
+                    <div>Progreso General</div>
+                    <div class="stat-value" id="totalProgress">0%</div>
+                </div>
+                <div class="stat-card">
+                    <div>Total Etapas</div>
+                    <div class="stat-value" id="totalStages">0</div>
+                </div>
+                <div class="stat-card">
+                    <div>Total Actividades</div>
+                    <div class="stat-value" id="totalActivities">0</div>
+                </div>
+                <div class="stat-card">
+                    <div>Días Restantes</div>
+                    <div class="stat-value" id="daysRemaining">--</div>
+                </div>
+            </div>
+
+            <div class="gantt-container">
+                <table class="gantt-table">
+                    <thead>
+                        <tr>
+                            <th>Etapa/Actividad</th>
+                            <th>Fecha Inicio</th>
+                            <th>Duración (días)</th>
+                            <th>Fecha Fin</th>
+                            <th>Responsable</th>
+                            <th>Progreso</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ganttTableBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="progressChart"></canvas>
+            </div>
+
+            <div class="descriptions-section">
+                <h2>📋 Descripciones de Actividades</h2>
+                <div id="descriptionsContainer">
+                    <!-- Las descripciones se generarán aquí -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para editar descripción -->
+    <div id="descriptionModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeDescriptionModal()">&times;</span>
+            <h2 id="modalTitle">Descripción de Actividad</h2>
+            <p id="modalSubtitle" style="color: #666; margin-bottom: 15px;"></p>
+            <textarea id="modalDescription" placeholder="Escribe una descripción detallada de esta actividad..."></textarea>
+            <div class="modal-buttons">
+                <button class="btn btn-danger" onclick="closeDescriptionModal()">Cancelar</button>
+                <button class="btn btn-success" onclick="saveDescription()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script>
+        let stages = [];
+        let progressChart = null;
+
+        // Cargar datos guardados al iniciar
+        function loadData() {
+            const savedData = localStorage.getItem('projectData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                document.getElementById('projectName').value = data.project || 'MI PROYECTO';
+                document.getElementById('plannedBudget').value = data.budget?.planned || 10000;
+                document.getElementById('actualBudget').value = data.budget?.actual || 0;
+                stages = data.stages || [];
+            } else {
+                // Datos iniciales por defecto
+                stages = [
+                    {
+                        name: 'Etapa 1',
+                        activities: [
+                            { name: 'Actividad 1', start: '', duration: 5, end: '', responsible: '', progress: 0, description: '' },
+                            { name: 'Actividad 2', start: '', duration: 3, end: '', responsible: '', progress: 0, description: '' }
+                        ]
+                    },
+                    {
+                        name: 'Etapa 2',
+                        activities: [
+                            { name: 'Actividad 1', start: '', duration: 7, end: '', responsible: '', progress: 0, description: '' }
+                        ]
+                    }
+                ];
+            }
+        }
+
+        // Guardar datos automáticamente
+        function saveData() {
+            const data = {
+                project: document.getElementById('projectName').value,
+                budget: {
+                    planned: document.getElementById('plannedBudget').value,
+                    actual: document.getElementById('actualBudget').value,
+                    balance: document.getElementById('balance').value
+                },
+                stages: stages
+            };
+            localStorage.setItem('projectData', JSON.stringify(data));
+            console.log('Datos guardados automáticamente');
+        }
+
+        function calculateEndDate(start, duration) {
+            if (!start || !duration) return '';
+            const startDate = new Date(start);
+            const endDate = new Date(startDate);
+            endDate.setDate(endDate.getDate() + parseInt(duration));
+            return endDate.toISOString().split('T')[0];
+        }
+
+        function updateBalance() {
+            const planned = parseFloat(document.getElementById('plannedBudget').value) || 0;
+            const actual = parseFloat(document.getElementById('actualBudget').value) || 0;
+            document.getElementById('balance').value = (planned - actual).toFixed(2);
+            saveData();
+        }
+
+        function renderGantt() {
+            const tbody = document.getElementById('ganttTableBody');
+            tbody.innerHTML = '';
+            
+            let totalActivities = 0;
+            let totalProgress = 0;
+            
+            stages.forEach((stage, stageIndex) => {
+                const stageRow = tbody.insertRow();
+                stageRow.className = 'stage-row';
+                
+                const stageCell = stageRow.insertCell();
+                stageCell.innerHTML = `<input type="text" value="${stage.name}" onchange="updateStageName(${stageIndex}, this.value)">`;
+                stageCell.colSpan = 5;
+                
+                const stageProgressCell = stageRow.insertCell();
+                const stageProgress = stage.activities.reduce((sum, a) => sum + a.progress, 0) / stage.activities.length || 0;
+                stageProgressCell.innerHTML = `
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${stageProgress}%">${stageProgress.toFixed(0)}%</div>
+                    </div>
+                `;
+                
+                const stageActionsCell = stageRow.insertCell();
+                stageActionsCell.innerHTML = `
+                    <button class="btn btn-primary" onclick="addActivity(${stageIndex})">+ Actividad</button>
+                    <button class="delete-btn" onclick="deleteStage(${stageIndex})">Eliminar</button>
+                `;
+                
+                stage.activities.forEach((activity, actIndex) => {
+                    totalActivities++;
+                    totalProgress += activity.progress;
+                    
+                    const actRow = tbody.insertRow();
+                    actRow.className = 'activity-row';
+                    
+                    actRow.insertCell().innerHTML = `<input type="text" value="${activity.name}" onchange="updateActivityName(${stageIndex}, ${actIndex}, this.value)">`;
+                    actRow.insertCell().innerHTML = `<input type="date" value="${activity.start}" onchange="updateActivityStart(${stageIndex}, ${actIndex}, this.value)">`;
+                    actRow.insertCell().innerHTML = `<input type="number" value="${activity.duration}" onchange="updateActivityDuration(${stageIndex}, ${actIndex}, this.value)">`;
+                    actRow.insertCell().innerHTML = `<input type="date" value="${activity.end}" readonly>`;
+                    actRow.insertCell().innerHTML = `<input type="text" value="${activity.responsible}" onchange="updateActivityResponsible(${stageIndex}, ${actIndex}, this.value)">`;
+                    actRow.insertCell().innerHTML = `
+                        <input type="range" min="0" max="100" value="${activity.progress}" 
+                               onchange="updateActivityProgress(${stageIndex}, ${actIndex}, this.value)"
+                               style="width: 100px; margin-right: 10px;">
+                        <span>${activity.progress}%</span>
+                    `;
+                    const actionsCell = actRow.insertCell();
+                    actionsCell.innerHTML = `
+                        <button class="delete-btn" onclick="deleteActivity(${stageIndex}, ${actIndex})">Eliminar</button>
+                        <button class="btn btn-primary" style="margin-left: 5px; padding: 5px 10px; font-size: 0.8em;" onclick="openDescriptionModal(${stageIndex}, ${actIndex})">Descripción</button>
+                    `;
+                });
+            });
+            
+            document.getElementById('totalStages').textContent = stages.length;
+            document.getElementById('totalActivities').textContent = totalActivities;
+            document.getElementById('totalProgress').textContent = totalActivities > 0 ? (totalProgress / totalActivities).toFixed(0) + '%' : '0%';
+            
+            updateChart();
+            updateBalance();
+            renderDescriptions();
+        }
+
+        function updateChart() {
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            
+            const labels = [];
+            const data = [];
+            
+            stages.forEach(stage => {
+                const stageProgress = stage.activities.reduce((sum, a) => sum + a.progress, 0) / stage.activities.length || 0;
+                labels.push(stage.name);
+                data.push(stageProgress.toFixed(2));
+            });
+            
+            if (progressChart) {
+                progressChart.destroy();
+            }
+            
+            progressChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Progreso por Etapa (%)',
+                        data: data,
+                        backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        function addStage() {
+            const name = document.getElementById('newStageName').value || 'Nueva Etapa';
+            stages.push({
+                name: name,
+                activities: []
+            });
+            document.getElementById('newStageName').value = '';
+            saveData();
+            renderGantt();
+        }
+
+        function deleteStage(index) {
+            if (confirm('¿Eliminar esta etapa?')) {
+                stages.splice(index, 1);
+                saveData();
+                renderGantt();
+            }
+        }
+
+        function addActivity(stageIndex) {
+            stages[stageIndex].activities.push({
+                name: 'Nueva Actividad',
+                start: '',
+                duration: 1,
+                end: '',
+                responsible: '',
+                progress: 0,
+                description: ''
+            });
+            saveData();
+            renderGantt();
+        }
+
+        function deleteActivity(stageIndex, actIndex) {
+            stages[stageIndex].activities.splice(actIndex, 1);
+            saveData();
+            renderGantt();
+        }
+
+        function updateStageName(index, value) {
+            stages[index].name = value;
+            saveData();
+            renderGantt();
+        }
+
+        function updateActivityName(stageIndex, actIndex, value) {
+            stages[stageIndex].activities[actIndex].name = value;
+            saveData();
+        }
+
+        function updateActivityStart(stageIndex, actIndex, value) {
+            const activity = stages[stageIndex].activities[actIndex];
+            activity.start = value;
+            activity.end = calculateEndDate(value, activity.duration);
+            saveData();
+            renderGantt();
+        }
+
+        function updateActivityDuration(stageIndex, actIndex, value) {
+            const activity = stages[stageIndex].activities[actIndex];
+            activity.duration = parseInt(value);
+            activity.end = calculateEndDate(activity.start, value);
+            saveData();
+            renderGantt();
+        }
+
+        function updateActivityResponsible(stageIndex, actIndex, value) {
+            stages[stageIndex].activities[actIndex].responsible = value;
+            saveData();
+        }
+
+        function updateActivityProgress(stageIndex, actIndex, value) {
+            stages[stageIndex].activities[actIndex].progress = parseInt(value);
+            saveData();
+            renderGantt();
+        }
+
+        function exportData() {
+            const data = {
+                project: document.getElementById('projectName').value,
+                budget: {
+                    planned: document.getElementById('plannedBudget').value,
+                    actual: document.getElementById('actualBudget').value,
+                    balance: document.getElementById('balance').value
+                },
+                stages: stages
+            };
+            
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'proyecto-gantt.json';
+            a.click();
+            
+            alert('Datos exportados correctamente');
+        }
+
+        function clearData() {
+            if (confirm('¿Estás seguro de que deseas eliminar todos los datos? Esta acción no se puede deshacer.')) {
+                localStorage.removeItem('projectData');
+                location.reload();
+            }
+        }
+
+        // Variables para el modal
+        let currentEditStage = null;
+        let currentEditActivity = null;
+
+        function openDescriptionModal(stageIndex, actIndex) {
+            const activity = stages[stageIndex].activities[actIndex];
+            const stage = stages[stageIndex];
+            
+            currentEditStage = stageIndex;
+            currentEditActivity = actIndex;
+            
+            document.getElementById('modalTitle').textContent = activity.name;
+            document.getElementById('modalSubtitle').textContent = `${stage.name} - ${activity.responsible || 'Sin responsable'}`;
+            document.getElementById('modalDescription').value = activity.description || '';
+            document.getElementById('descriptionModal').style.display = 'block';
+        }
+
+        function closeDescriptionModal() {
+            document.getElementById('descriptionModal').style.display = 'none';
+            currentEditStage = null;
+            currentEditActivity = null;
+        }
+
+        function saveDescription() {
+            if (currentEditStage !== null && currentEditActivity !== null) {
+                const description = document.getElementById('modalDescription').value;
+                stages[currentEditStage].activities[currentEditActivity].description = description;
+                saveData();
+                renderDescriptions();
+                closeDescriptionModal();
+            }
+        }
+
+        function renderDescriptions() {
+            const container = document.getElementById('descriptionsContainer');
+            container.innerHTML = '';
+            
+            let hasDescriptions = false;
+            
+            stages.forEach((stage, stageIndex) => {
+                stage.activities.forEach((activity, actIndex) => {
+                    if (activity.description && activity.description.trim() !== '') {
+                        hasDescriptions = true;
+                        const card = document.createElement('div');
+                        card.className = 'description-card';
+                        card.innerHTML = `
+                            <h3>${activity.name}</h3>
+                            <div class="stage-name">${stage.name}</div>
+                            <textarea onchange="updateDescription(${stageIndex}, ${actIndex}, this.value)">${activity.description}</textarea>
+                            <div class="meta-info">
+                                <span><strong>Responsable:</strong> ${activity.responsible || 'No asignado'}</span>
+                                <span><strong>Duración:</strong> ${activity.duration} días</span>
+                                <span><strong>Progreso:</strong> ${activity.progress}%</span>
+                            </div>
+                        `;
+                        container.appendChild(card);
+                    }
+                });
+            });
+            
+            if (!hasDescriptions) {
+                container.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">No hay descripciones agregadas aún. Haz clic en el botón "Descripción" de cualquier actividad para agregar una.</p>';
+            }
+        }
+
+        function updateDescription(stageIndex, actIndex, value) {
+            stages[stageIndex].activities[actIndex].description = value;
+            saveData();
+        }
+
+        // Cerrar modal al hacer clic fuera de él
+        window.onclick = function(event) {
+            const modal = document.getElementById('descriptionModal');
+            if (event.target == modal) {
+                closeDescriptionModal();
+            }
+        }
+
+        document.getElementById('plannedBudget').addEventListener('input', updateBalance);
+        document.getElementById('actualBudget').addEventListener('input', updateBalance);
+        document.getElementById('projectName').addEventListener('input', saveData);
+
+        // Cargar datos al iniciar y renderizar
+        loadData();
+        renderGantt();
+    </script>
+</body>
+</html>
